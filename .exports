@@ -12,21 +12,27 @@ export LESS_TERMCAP_so=$'\E[01;44;33m'
 export LESS_TERMCAP_ue=$'\E[0m'
 export LESS_TERMCAP_us=$'\E[01;32m'
 
-# fzf
-source <(fzf --zsh)
+# ripgrep
+export RIPGREP_CONFIG_PATH="$HOME/.ripgreprc"
 
-if [ -x "$(command -v brew)" ]; then
-    # GNU coretutils (those that come with macOS are outdated).
-    add_to_path "$(brew --prefix coreutils)/libexec/gnubin:$PATH"
-    # GNU "sed"
-    add_to_path "$(brew --prefix gnu-sed)/libexec/gnubin:$PATH"
-    # GNU findutils
-    add_to_path "$(brew --prefix findutils)/libexec/gnubin:$PATH"
+# fzf
+if [ -x "$(command -v fzf)" ]; then
+    source <(fzf --zsh)
+fi
+
+if [ -n "${BREW_PREFIX:-}" ]; then
+    # Prepend GNU utilities so they override macOS BSD versions
+    prepend_to_path \
+        "$BREW_PREFIX/opt/coreutils/libexec/gnubin" \
+        "$BREW_PREFIX/opt/gnu-sed/libexec/gnubin" \
+        "$BREW_PREFIX/opt/findutils/libexec/gnubin"
 
     # Go
-    export GOROOT=$(brew --prefix go)/libexec
-    export GOPATH=$HOME/.go
-    add_to_path "$GOPATH/bin" "$GOROOT/bin"
+    if [ -d "$BREW_PREFIX/opt/go/libexec" ]; then
+        export GOROOT="$BREW_PREFIX/opt/go/libexec"
+        export GOPATH="$HOME/.go"
+        add_to_path "$GOPATH/bin" "$GOROOT/bin"
+    fi
 fi
 
 # Rust
@@ -40,9 +46,19 @@ if [ -d "$HOME/Library/pnpm" ]; then
     add_to_path "$PNPM_HOME"
 fi
 
-# nvm: Node package manager
-export NVM_DIR="$([ -z "${XDG_CONFIG_HOME-}" ] && printf %s "${HOME}/.nvm" || printf %s "${XDG_CONFIG_HOME}/nvm")"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh" # This loads nvm
+# nvm: Node package manager (lazy-loaded for fast shell startup)
+export NVM_DIR="${XDG_CONFIG_HOME:+${XDG_CONFIG_HOME}/nvm}"
+: "${NVM_DIR:=$HOME/.nvm}"
+if [ -s "$NVM_DIR/nvm.sh" ]; then
+    _load_nvm() {
+        unfunction _load_nvm nvm node npm npx yarn corepack 2>/dev/null
+        \. "$NVM_DIR/nvm.sh"
+    }
+    for cmd in nvm node npm npx yarn corepack; do
+        eval "${cmd}() { _load_nvm && ${cmd} \"\$@\"; }"
+    done
+    unset cmd
+fi
 
 # Enable persistent REPL history for `node`.
 export NODE_REPL_HISTORY_FILE=~/.node_history
@@ -50,19 +66,20 @@ export NODE_REPL_HISTORY_FILE=~/.node_history
 export NODE_REPL_HISTORY_SIZE='32768'
 
 # bun
-if [ -f "$HOME/.bun" ]; then
+if [ -d "$HOME/.bun" ]; then
     export BUN_INSTALL="$HOME/.bun"
     add_to_path "$BUN_INSTALL/bin"
     # bun completions
     [ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 fi
 
+# Include custom binaries and scripts
+# Prepend ~/.local/bin so standalone uv, uv tools, and uv-managed Python take precedence
+prepend_to_path "$HOME/.local/bin"
+add_to_path "$DOTFILES/scripts"
+
 # UV python toolkit
 if [ -x "$(command -v uv)" ]; then
     eval "$(uv generate-shell-completion zsh)"
-    # UV tools
-    add_to_path "$HOME/.local/share/uv/tools"
+    eval "$(uvx --generate-shell-completion zsh)"
 fi
-
-# Include custom binaries and scripts
-add_to_path "$HOME/.local/bin" "$DOTFILES/scripts"

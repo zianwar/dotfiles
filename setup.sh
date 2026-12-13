@@ -11,15 +11,16 @@ fi
 UBUNTU_PACKAGES=(zsh fzf eza tree)
 
 sync() {
-  [ -f ~/.environment ] || ln -fs "$PWD/.environment" ~/.environment
-  [ -f ~/.zshrc ] || ln -fs "$PWD/.zshrc" ~/.zshrc
-  [ -f ~/.aliases ] || ln -fs "$PWD/.aliases" ~/.aliases
-  [ -f ~/.exports ] || ln -fs "$PWD/.exports" ~/.exports
-  [ -f ~/.functions ] || ln -fs "$PWD/.functions" ~/.functions
-  [ -f ~/.tmux.conf ] || ln -fs "$PWD/.tmux.conf" ~/.tmux.conf
-  [ -f ~/.gitconfig ] || ln -fs "$PWD/.gitconfig" ~/.gitconfig
-  [ -f ~/.gitignore_global ] || ln -fs "$PWD/.gitignore_global" ~/.gitignore_global
-  [ -f ~/.ripgreprc ] || ln -fs "$PWD/.ripgreprc" ~/.ripgreprc
+  [ -e ~/.environment ] || ln -fs "$PWD/.environment" ~/.environment
+  [ -e ~/.zshrc ] || ln -fs "$PWD/.zshrc" ~/.zshrc
+  [ -e ~/.aliases ] || ln -fs "$PWD/.aliases" ~/.aliases
+  [ -e ~/.exports ] || ln -fs "$PWD/.exports" ~/.exports
+  [ -e ~/.functions ] || ln -fs "$PWD/.functions" ~/.functions
+  [ -e ~/.tmux.conf ] || ln -fs "$PWD/.tmux.conf" ~/.tmux.conf
+  [ -e ~/.vimrc ] || ln -fs "$PWD/.vimrc" ~/.vimrc
+  [ -f "$PWD/.gitconfig" ] && { [ -e ~/.gitconfig ] || ln -fs "$PWD/.gitconfig" ~/.gitconfig; }
+  [ -e ~/.gitignore_global ] || ln -fs "$PWD/.gitignore_global" ~/.gitignore_global
+  [ -e ~/.ripgreprc ] || ln -fs "$PWD/.ripgreprc" ~/.ripgreprc
 
   touch ~/.hushlogin
 }
@@ -47,6 +48,7 @@ clean() {
   rm -f ~/.exports
   rm -f ~/.functions
   rm -f ~/.tmux.conf
+  rm -f ~/.vimrc
   rm -f ~/.gitconfig
   rm -f ~/.gitignore_global
   rm -f ~/.ripgreprc
@@ -60,10 +62,6 @@ install_packages() {
     echo "Running on Linux OS. Installing packages using apt..."
     sudo apt update && sudo apt upgrade -y && sudo apt autoremove -y
     sudo apt install -y "${UBUNTU_PACKAGES[@]}"
-
-    # Install UV
-    echo "Installing uv (python package manager)"
-    curl -LsSf https://astral.sh/uv/install.sh | sh
 
     # Install Ctop
     sudo wget https://github.com/bcicen/ctop/releases/download/v0.7.7/ctop-0.7.7-linux-amd64 -O /usr/local/bin/ctop
@@ -82,31 +80,71 @@ install_packages() {
     echo "Unsupported OS: $OSTYPE"
     exit 1
   fi
+
+  install_uv
+}
+
+install_uv() {
+  export PATH="$HOME/.local/bin:$PATH"
+
+  if [ ! -x "$HOME/.local/bin/uv" ]; then
+    echo "Installing uv (Python version & package manager)..."
+    curl -LsSf https://astral.sh/uv/install.sh | UV_NO_MODIFY_PATH=1 sh
+  else
+    echo "Updating uv..."
+    "$HOME/.local/bin/uv" self update
+  fi
+
+  echo "Installing latest stable Python with uv..."
+  "$HOME/.local/bin/uv" python install --default --preview-features python-install-default
+  "$HOME/.local/bin/uv" python upgrade
+
+  echo "Installing Python CLI tools with uv..."
+  "$HOME/.local/bin/uv" tool install ipython
+  "$HOME/.local/bin/uv" tool upgrade --all
 }
 
 install_zsh_plugins() {
   ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.dotfiles/oh-my-zsh/custom}"
 
-  git clone https://github.com/zsh-users/zsh-syntax-highlighting "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting"
-  git clone https://github.com/zsh-users/zsh-autosuggestions "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
-  git clone https://github.com/zsh-users/zsh-completions "$ZSH_CUSTOM/plugins/zsh-completions"
-  git clone https://github.com/Aloxaf/fzf-tab "$ZSH_CUSTOM/plugins/fzf-tab"
+  local plugins=(
+    "https://github.com/zsh-users/zsh-syntax-highlighting|zsh-syntax-highlighting"
+    "https://github.com/zsh-users/zsh-autosuggestions|zsh-autosuggestions"
+    "https://github.com/zsh-users/zsh-completions|zsh-completions"
+    "https://github.com/Aloxaf/fzf-tab|fzf-tab"
+  )
+
+  for entry in "${plugins[@]}"; do
+    local url="${entry%%|*}"
+    local name="${entry##*|}"
+    local dest="$ZSH_CUSTOM/plugins/$name"
+    if [ ! -d "$dest" ]; then
+      git clone "$url" "$dest"
+    else
+      echo "Plugin $name already installed, skipping."
+    fi
+  done
 }
 case "$1" in
 sync)
   sync
   ;;
 clean)
-  clean
+  shift
+  clean "$@"
   ;;
-install)
+install_zsh_plugins|install)
   install_zsh_plugins
   ;;
-install-packages)
+install_packages|install-packages)
   install_packages
   ;;
+install_uv|install-uv)
+  install_uv
+  ;;
 *)
-  echo "Usage: $0 {sync|clean|install_zsh_plugins|install_packages}"
+  echo "Usage: $0 {sync|clean|install_zsh_plugins|install_packages|install_uv}"
+  echo "Aliases: install, install-packages, install-uv"
   exit 1
   ;;
 esac

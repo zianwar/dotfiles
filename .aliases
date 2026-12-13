@@ -33,7 +33,7 @@ if [[ "$(uname)" == "Darwin" ]]; then
     alias dotz="code ~/.dotfiles"
 
     # Add space to dock
-    alias dockspace="defaults write com.apple.dock persistent-apps -array-add '{tile-data={}; tile-type="spacer-tile";}'; killall Dock"
+    alias dockspace='defaults write com.apple.dock persistent-apps -array-add '\''{tile-data={}; tile-type="spacer-tile";}'\''; killall Dock'
 
     # Makes hiding / showing dock fast
     alias dockfast="defaults write com.apple.dock autohide-delay -float 0; defaults write com.apple.dock autohide-time-modifier -int 0;killall Dock"
@@ -63,9 +63,6 @@ if [[ "$(uname)" == "Darwin" ]]; then
     alias mutevolume="osascript -e 'set volume output muted true'"
     alias maxvolume="osascript -e 'set volume 7'"
 fi
-
-# Directory tree view
-alias t="tree -aC -I '.git|node_modules|bower_components' --dirsfirst "$@" | less -FRNX"
 
 # Show history
 alias history='fc -l 1'

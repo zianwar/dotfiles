@@ -6,14 +6,10 @@
 --type-add
 web:*.{html,css,js}*
 
-# Using glob patterns to include/exclude files or folders
---glob=!git/*
-
-# or
---glob
-!git/*
-!node_modules/*
-!Library/*
+# Using glob patterns to exclude files or folders
+--glob=!.git/*
+--glob=!node_modules/*
+--glob=!Library/*
 
 # Set the colors.
 --colors=line:none

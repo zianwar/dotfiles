@@ -4,11 +4,12 @@ Personal [dotfiles](https://www.quora.com/What-are-dotfiles) and command line co
 
 Includes:
 
-- [tmux](https://github.com/gpakosz/.tmux)
+- tmux config
 - [oh-my-zsh](https://github.com/ohmyzsh/ohmyzsh)
 - shell functions & aliases
-- brew formulas
-- git configs
+- brew formulas (`Brewfile`)
+- standalone `uv` Python setup
+- ripgrep & git configs
 
 ## Install
 
@@ -30,18 +31,11 @@ Includes:
 - **Run setup script**
 
   ```bash
-  ./setup.sh install   # Install required plugins and packages
-  ./setup.sh sync      # Symlink dotfiles into ~/
+  ./setup.sh install_zsh_plugins   # Install zsh plugins (alias: install)
+  ./setup.sh sync                  # Symlink dotfiles into ~/
+  ./setup.sh install_packages      # Install OS packages (Brewfile/apt) + uv & Python (alias: install-packages)
+  ./setup.sh install_uv            # Install/update standalone uv, latest Python, and tools (alias: install-uv)
   ```
-
-1. **zsh auto-completion (optional)**
-   Follow: [https://docs.brew.sh/Shell-Completion#configuring-completions-in-zsh](https://docs.brew.sh/Shell-Completion#configuring-completions-in-zsh)
-
-2. **Install Brewfile packages**
-
-   ```bash
-   brew bundle   # Installs what's listed in Brewfile
-   ```
 
 ## Clean up
 

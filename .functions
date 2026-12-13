@@ -1,9 +1,25 @@
 #!/usr/bin/env sh
 
-# Utility for quickly exporting environment variables from file
-# Usage: cat .env | exportenv
+# Directory tree view
+t() {
+  tree -aC -I '.git|node_modules|bower_components' --dirsfirst "$@" | less -FRNX
+}
+
+# Utility for quickly exporting environment variables from a file or stdin
+# Usage: exportenv .env   OR   cat .env | exportenv
 exportenv() {
-  export $(xargs <$1)
+  local line
+  if [ -n "${1:-}" ]; then
+    while IFS= read -r line || [ -n "$line" ]; do
+      [[ -z "$line" || "$line" == \#* ]] && continue
+      export "$line"
+    done < "$1"
+  else
+    while IFS= read -r line || [ -n "$line" ]; do
+      [[ -z "$line" || "$line" == \#* ]] && continue
+      export "$line"
+    done
+  fi
 }
 
 # Split csv, each file having [lines] number of lines
@@ -153,7 +169,7 @@ sync_media() {
       rsync -r --progress "$file" "anwar@rpi5.local:/mnt/media/${file_kind}s"
       if [ $? -eq 0 ]; then
         if [ "$no_delete" = false ]; then
-          trash $file && echo "Moved file to trash $(gum style --foreground 212 "$file")"
+          trash "$file" && echo "Moved file to trash $(gum style --foreground 212 "$file")"
         else
           echo "Skipping deletion of $(gum style --foreground 212 "$file") due to --no-delete flag"
         fi
