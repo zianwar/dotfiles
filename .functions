@@ -73,23 +73,6 @@ function hb() {
   open $github_url
 }
 
-# inside tmux: only exit if we're not on the last pane
-exit() {
-  if [[ -z $TMUX ]]; then
-    builtin exit
-    return
-  fi
-
-  panes=$(tmux list-panes | wc -l)
-  wins=$(tmux list-windows | wc -l)
-  count=$(($panes + $wins - 1))
-  if [ $count -eq 1 ]; then
-    tmux detach
-  else
-    builtin exit
-  fi
-}
-
 # Retry a command up to a specific numer of times until it exits successfully,
 # with exponential back off.
 # https://gist.github.com/sj26/88e1c6584397bb7c13bd11108a579746

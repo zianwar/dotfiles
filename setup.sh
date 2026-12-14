@@ -16,11 +16,12 @@ sync() {
   [ -e ~/.aliases ] || ln -fs "$PWD/.aliases" ~/.aliases
   [ -e ~/.exports ] || ln -fs "$PWD/.exports" ~/.exports
   [ -e ~/.functions ] || ln -fs "$PWD/.functions" ~/.functions
-  [ -e ~/.tmux.conf ] || ln -fs "$PWD/.tmux.conf" ~/.tmux.conf
   [ -e ~/.vimrc ] || ln -fs "$PWD/.vimrc" ~/.vimrc
   [ -f "$PWD/.gitconfig" ] && { [ -e ~/.gitconfig ] || ln -fs "$PWD/.gitconfig" ~/.gitconfig; }
   [ -e ~/.gitignore_global ] || ln -fs "$PWD/.gitignore_global" ~/.gitignore_global
   [ -e ~/.ripgreprc ] || ln -fs "$PWD/.ripgreprc" ~/.ripgreprc
+  mkdir -p ~/.config/ghostty
+  [ -e ~/.config/ghostty/config.ghostty ] || ln -fs "$PWD/ghostty/config.ghostty" ~/.config/ghostty/config.ghostty
 
   touch ~/.hushlogin
 }
@@ -52,6 +53,7 @@ clean() {
   rm -f ~/.gitconfig
   rm -f ~/.gitignore_global
   rm -f ~/.ripgreprc
+  rm -f ~/.config/ghostty/config.ghostty
   echo "Cleanup complete."
 }
 

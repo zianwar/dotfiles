@@ -96,9 +96,6 @@ alias dsstore="find . -type f -name '*.DS_Store' -ls -delete"
 # find . -name .gitattributes | map dirname
 alias map="xargs -n1"
 
-# tmux default session
-alias tx="tmux a -t main || tmux new -s main"
-
 # Docker
 alias d="docker"
 alias dc="docker compose"

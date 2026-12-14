@@ -1,0 +1,8 @@
+# Ghostty terminal configuration
+# Docs: https://ghostty.org/docs/config
+# Reload config: Cmd+Shift+, (macOS) / Ctrl+Shift+, (Linux)
+
+# Window padding (in points)
+window-padding-x = 8
+window-padding-y = 8
+window-padding-balance = true

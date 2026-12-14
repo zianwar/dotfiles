@@ -4,7 +4,7 @@ Personal [dotfiles](https://www.quora.com/What-are-dotfiles) and command line co
 
 Includes:
 
-- tmux config
+- Ghostty config
 - [oh-my-zsh](https://github.com/ohmyzsh/ohmyzsh)
 - shell functions & aliases
 - brew formulas (`Brewfile`)
